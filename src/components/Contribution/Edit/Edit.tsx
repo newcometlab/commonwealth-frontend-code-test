@@ -12,18 +12,46 @@ import { Dialogs } from '../../../types/dialog';
 import { State } from '../../../types/store';
 import Tfsa from '../../Tfsa/Tfsa';
 import Rrsp from '../../Rrsp/Rrsp';
-import { dismiss } from './Edit.actions';
+import { dismiss, submitEdit } from './Edit.actions';
 import classes from './Edit.module.scss';
+import { getSelected } from '../../../selectors/contributions';
+import { Contribution } from '../../../types/contribution';
 
 const ContributionEdit: React.FC = () => {
   const visible = useSelector<State, boolean>(state => isVisible(state, Dialogs.contributionEdit));
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<any>();
   const close = () => dispatch(dismiss());
+  const selected = useSelector<State, Contribution | null>(getSelected);
+
+  const handleSubmit = async (values: any) => {
+    if (!selected) {
+      dispatch(dismiss());
+      return;
+    }
+    const rrsp = Number(values.rrsp) || 0;
+    const tfsa = Number(values.tfsa) || 0;
+    const total = rrsp + tfsa;
+    const updated: Contribution = {
+      ...selected,
+      rrsp,
+      tfsa,
+      total,
+    };
+
+    dispatch(submitEdit(updated));
+  };
 
   return (
     <Dialog open={!!visible} onClose={close}>
       <DialogTitle>Edit Contribution</DialogTitle>
-      <Formik initialValues={{}} onSubmit={() => undefined}>
+      <Formik
+        enableReinitialize
+        initialValues={{
+          rrsp: selected?.rrsp ?? '',
+          tfsa: selected?.tfsa ?? '',
+        }}
+        onSubmit={handleSubmit}
+      >
         {() => (
           <Form>
             <DialogContent classes={classes}>
@@ -32,7 +60,7 @@ const ContributionEdit: React.FC = () => {
             </DialogContent>
             <DialogActions>
               <Button onClick={close}>Cancel</Button>
-              <Button onClick={close}>Accept</Button>
+              <Button type="submit">Accept</Button>
             </DialogActions>
           </Form>
         )}

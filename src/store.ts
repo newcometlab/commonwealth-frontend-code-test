@@ -30,6 +30,6 @@ export const createStore = (startDate: Date) =>
     preloadedState: transformState(preloadedState, startDate) as any
   });
 
-const store = createStore(addDays(new Date(), 15));
+const store = createStore(addDays(new Date(), 35));
 
 export default store;

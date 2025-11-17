@@ -13,7 +13,7 @@ const color: Record<StatusType, BadgeOwnProps['color']> = {
 }
 
 const Status: React.FC<Props> = ({ status }) => 
-  status === StatusType.Pending ? 
+  status !== StatusType.Processed ? 
     <Badge badgeContent={status} color={color[status]} classes={classes} /> : null
 
 export default Status;
